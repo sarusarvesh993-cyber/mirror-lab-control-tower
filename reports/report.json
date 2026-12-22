@@ -1,0 +1,33 @@
+{
+  "label": "sample simulation, not client results",
+  "sample_enquiries": 126,
+  "businesses": [
+    "Sample Dental Clinic",
+    "Sample Coaching Institute",
+    "Sample Homes Realty"
+  ],
+  "manual_baseline": {
+    "enquiries": 126,
+    "leaked": 47,
+    "leakage_pct": 39.2,
+    "booked": 17,
+    "escalated": 0,
+    "median_first_reply_min": 163,
+    "duplicates_merged": 0
+  },
+  "control_tower": {
+    "enquiries": 126,
+    "leaked": 0,
+    "leakage_pct": 0.0,
+    "booked": 27,
+    "escalated": 14,
+    "median_first_reply_min": 5,
+    "duplicates_merged": 5
+  },
+  "audit_events": 126,
+  "limits": [
+    "Fictional sample enquiries, author-designed rules",
+    "Booking conversion is simulated, not measured from a real business",
+    "Production needs real channel webhooks, consent, and human approval rules"
+  ]
+}
