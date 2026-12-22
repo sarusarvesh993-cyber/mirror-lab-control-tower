@@ -1,0 +1,763 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<link rel="icon" href="data:," />
+<title>Mirror Lab Control Tower</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Warm Trust 60-30-10: cream ground, navy structure, orange action */
+  --cream:#F5F1E8; --cream-2:#E7DECC; --card:#FFFCF5;
+  --navy:#1F3B57; --navy-2:#18304A; --navy-3:#2A4D6E; --navy-deep:#142A3F;
+  --orange:#E07A2E; --orange-dark:#A95719; --orange-tint:#F2A65A; --orange-ink:#2C2C2C;
+  --ink:#2C2C2C; --muted:#5F5A52;
+  --line:rgba(245,241,232,.18); --line-dark:rgba(31,59,87,.18);
+  --radius:20px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Archivo",system-ui,sans-serif;background:var(--cream);color:var(--ink);
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer;min-height:44px}
+.mono{font-family:"IBM Plex Mono",monospace}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+.sample-tag{display:inline-flex;align-items:center;gap:8px;font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.08em;
+  text-transform:uppercase;border:1px solid var(--orange-dark);color:var(--orange-dark);border-radius:999px;padding:7px 13px}
+.sample-tag::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--orange)}
+footer .sample-tag{color:var(--orange-tint);border-color:var(--orange)}
+
+/* ---------- HERO ---------- */
+.hero{position:relative;overflow:hidden;padding:34px 0 54px;
+  background:
+   radial-gradient(720px 460px at 88% -10%, rgba(224,122,46,.16), transparent 62%),
+   radial-gradient(900px 620px at -12% 20%, rgba(31,59,87,.09), transparent 65%),
+   var(--cream)}
+.hero::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.55;
+  background-image:linear-gradient(rgba(31,59,87,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(31,59,87,.07) 1px,transparent 1px);
+  background-size:72px 72px;mask-image:radial-gradient(80% 70% at 50% 0%,#000 30%,transparent 100%)}
+.hero .wrap{position:relative}
+.topbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:40px}
+.brand{display:flex;align-items:center;gap:12px;font-weight:900;letter-spacing:.14em;font-size:15px;color:var(--navy)}
+.brand .mark{width:38px;height:38px;border:2px solid var(--orange);border-radius:50%;position:relative;flex:none}
+.brand .mark::before,.brand .mark::after{content:"";position:absolute;border-radius:50%}
+.brand .mark::before{inset:8px;border:2px solid var(--navy)}
+.brand .mark::after{inset:15px;background:var(--orange)}
+.hero-grid{display:grid;grid-template-columns:1.25fr .75fr;gap:36px;align-items:end;margin-bottom:34px}
+h1{font-size:clamp(42px,6.4vw,76px);line-height:.98;letter-spacing:-.02em;margin:18px 0 18px;font-weight:900;color:var(--navy)}
+h1 .accent{color:var(--orange-dark)}
+.lede{font-size:clamp(17px,2vw,20px);line-height:1.55;color:#45413A;max-width:620px;margin:0}
+.hero-note{border-left:3px solid var(--orange);padding-left:16px;color:var(--muted);font-size:16px;line-height:1.55}
+.hero-note strong{color:var(--navy)}
+.hero-note .mono{color:var(--orange-dark);font-size:13px;letter-spacing:.06em;font-weight:600}
+
+/* ---------- CONSOLE ---------- */
+.console{background:linear-gradient(165deg,var(--navy),var(--navy-2));color:var(--cream);border:1px solid var(--navy-2);border-radius:26px;padding:22px;
+  box-shadow:0 30px 70px rgba(31,59,87,.30)}
+.console-head{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:18px}
+.console-title{font-family:"IBM Plex Mono",monospace;font-size:13.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--cream);font-weight:600}
+.status{display:flex;align-items:center;gap:9px;font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--orange-tint)}
+.status .dot{width:11px;height:11px;border-radius:50%;background:var(--orange);box-shadow:0 0 0 0 rgba(224,122,46,.55);animation:pulse 1.8s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 12px rgba(224,122,46,0)}100%{box-shadow:0 0 0 0 rgba(224,122,46,0)}}
+.examples{margin-bottom:16px}
+.examples-label{display:block;font-family:"IBM Plex Mono",monospace;font-size:12.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--cream);margin-bottom:10px}
+.example-chips{display:flex;flex-wrap:wrap;gap:8px}
+.example{border:1px solid rgba(245,241,232,.6);background:rgba(245,241,232,.07);color:var(--cream);border-radius:999px;padding:9px 15px;font-size:14.5px;font-weight:700}
+.example:hover{border-color:var(--orange-tint)}
+.example[aria-pressed="true"]{background:var(--orange);border-color:var(--orange);color:var(--orange-ink)}
+.tabs{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+.tab{border:1px solid rgba(245,241,232,.55);background:rgba(245,241,232,.06);color:var(--cream);border-radius:999px;padding:10px 18px;font-weight:700;font-size:15px}
+.tab[aria-selected="true"]{background:var(--cream);color:var(--navy);border-color:var(--cream)}
+.enquiry{background:var(--cream);color:var(--ink);border-radius:var(--radius);padding:20px;margin-bottom:16px}
+.enquiry-meta{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.chip{font-family:"IBM Plex Mono",monospace;font-size:12.5px;font-weight:600;letter-spacing:.04em;border:1px solid rgba(31,59,87,.4);
+  border-radius:999px;padding:5px 11px;color:#45413A}
+.chip.hot{border-color:#8A460F;color:#8A460F;font-weight:700}
+.enquiry p{margin:0;font-size:clamp(18px,2.4vw,23px);line-height:1.45;font-weight:600}
+.enquiry .who{margin-top:12px;font-size:14px;color:var(--muted);font-weight:500}
+.inject{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:18px}
+.inject-label{font-family:"IBM Plex Mono",monospace;font-size:12.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--cream);margin-right:2px}
+.toggle{border:1px solid rgba(245,241,232,.6);background:rgba(245,241,232,.07);color:var(--cream);border-radius:999px;padding:9px 15px;font-size:14.5px;font-weight:700}
+.toggle[aria-pressed="true"]{background:var(--orange);border:1px solid var(--orange);color:var(--orange-ink)}
+.run-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:20px}
+.run{background:var(--orange);color:var(--orange-ink);border:none;border-radius:999px;padding:14px 30px;font-weight:900;font-size:17px;letter-spacing:.01em}
+.run:disabled{opacity:.55;cursor:wait}
+.reset{background:rgba(245,241,232,.06);color:var(--cream);border:1px solid rgba(245,241,232,.55);border-radius:999px;padding:13px 22px;font-weight:700}
+.run-hint{font-size:14.5px;font-weight:500;color:rgba(245,241,232,.95)}
+.lanes{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.lane{border-radius:var(--radius);padding:20px;border:1px solid rgba(245,241,232,.4)}
+.lane.manual{background:rgba(245,241,232,.09)}
+.lane.tower{background:linear-gradient(160deg,var(--navy-3),var(--navy-2));border-color:rgba(224,122,46,.45)}
+.lane h3{margin:0 0 4px;font-size:20px;font-weight:800;color:var(--cream)}
+.lane .lane-sub{font-size:15px;font-weight:500;color:rgba(245,241,232,.95);margin:0 0 16px}
+.lane.tower .lane-sub{color:var(--cream)}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.step{display:flex;gap:12px;align-items:flex-start;background:rgba(20,42,63,.78);border:1px solid rgba(245,241,232,.32);
+  border-radius:14px;padding:14px 15px;transition:background .35s ease,border-color .35s ease}
+.step.on{background:rgba(20,42,63,.97);border-color:rgba(245,241,232,.65)}
+.lane.tower .step.on{border-color:rgba(224,122,46,.6)}
+.step .t{font-family:"IBM Plex Mono",monospace;font-size:12.5px;font-weight:600;color:var(--orange-tint);flex:none;padding-top:3px;min-width:52px}
+.lane.manual .step .t{color:var(--orange-tint)}
+.step .b{font-size:16px;line-height:1.5;color:var(--cream)}
+.step .b strong{display:block;font-size:16px;color:#FFFFFF}
+.step .b span{color:rgba(245,241,232,.96);font-size:15px;font-weight:500}
+.verdict{margin-top:16px;border-radius:14px;padding:15px 16px;font-weight:800;font-size:16px;line-height:1.4;display:none}
+.verdict.show{display:block}
+.lane.manual .verdict{background:rgba(245,241,232,.17);color:#FFFFFF;border:1px solid rgba(245,241,232,.45)}
+.lane.tower .verdict{background:var(--orange);color:var(--orange-ink)}
+.audit{margin-top:16px;background:var(--navy-deep);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px}
+.audit h3{margin:0 0 12px;font-family:"IBM Plex Mono",monospace;font-size:13.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--cream)}
+.audit ol{margin:0;padding:0;list-style:none;font-family:"IBM Plex Mono",monospace;font-size:14px;font-weight:500;line-height:1.9;color:var(--cream)}
+.audit li b{color:var(--orange-tint);font-weight:600}
+.audit .empty{color:rgba(245,241,232,.95)}
+
+/* ---------- SECTIONS ---------- */
+section{padding:72px 0}
+.light{background:var(--cream);color:var(--ink)}
+.dark{background:var(--navy);color:var(--cream)}
+.kicker{font-family:"IBM Plex Mono",monospace;font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--orange-dark);margin:0 0 14px;font-weight:600}
+.dark .kicker{color:var(--orange-tint)}
+h2{font-size:clamp(32px,4.6vw,52px);line-height:1.04;letter-spacing:-.02em;margin:0 0 16px;font-weight:900;max-width:820px;color:var(--navy)}
+.dark h2{color:var(--cream)}
+.light h3{color:var(--navy)}
+.sub{font-size:18px;line-height:1.6;max-width:760px;margin:0 0 36px}
+.light .sub{color:var(--muted)} .dark .sub{color:rgba(245,241,232,.95)}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:14px}
+.metric{border:1px solid var(--line-dark);border-radius:var(--radius);padding:22px;background:var(--card)}
+.metric .num{font-size:clamp(34px,4vw,48px);font-weight:900;letter-spacing:-.02em;color:var(--navy)}
+.metric .num em{font-style:normal;color:var(--orange-dark)}
+.metric .lab{font-size:15px;color:var(--muted);line-height:1.45;margin-top:6px}
+.caption{font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--muted);margin:0}
+.dark .caption{color:rgba(245,241,232,.92)}
+.problem-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.problem{border:1px solid var(--line-dark);border-radius:var(--radius);padding:24px;background:var(--card)}
+.problem .idx{font-family:"IBM Plex Mono",monospace;color:var(--orange-dark);font-weight:600;font-size:13px;letter-spacing:.1em}
+.problem h3{margin:10px 0 8px;font-size:21px}
+.problem p{margin:0;color:var(--muted);line-height:1.6;font-size:16px}
+
+/* diagram */
+.diagram{display:grid;grid-template-columns:1fr 44px 1.15fr 44px 1fr;align-items:center;gap:6px;margin-bottom:16px}
+.node-col{display:grid;gap:12px}
+.node{border:1px solid var(--line);border-radius:16px;padding:16px 18px;background:rgba(245,241,232,.05)}
+.node strong{display:block;font-size:16px}
+.node span{font-size:14.5px;font-weight:500;color:rgba(245,241,232,.94);line-height:1.5}
+.tower-node{background:var(--cream);color:var(--ink);border-radius:22px;padding:26px;text-align:center;border:3px solid var(--orange)}
+.tower-node .rings{width:74px;height:74px;margin:0 auto 14px;border:2px solid var(--navy);border-radius:50%;position:relative}
+.tower-node .rings::before{content:"";position:absolute;inset:13px;border:2px solid var(--orange-dark);border-radius:50%}
+.tower-node .rings::after{content:"";position:absolute;inset:29px;background:var(--orange);border-radius:50%}
+.tower-node strong{font-size:22px;display:block;color:var(--navy)}
+.tower-node span{font-size:15px;color:var(--muted);line-height:1.5;display:block;margin-top:6px}
+.arrow{text-align:center;color:var(--orange);font-size:26px;font-weight:900}
+
+/* chart */
+.chart{border:1px solid var(--line-dark);border-radius:var(--radius);padding:26px;background:var(--card);margin-bottom:14px}
+.chart-row{display:grid;grid-template-columns:210px 1fr 92px;gap:16px;align-items:center;padding:13px 0;border-bottom:1px solid var(--line-dark)}
+.chart-row:last-child{border-bottom:none}
+.chart-row .name{font-weight:700;font-size:16px;line-height:1.35}
+.chart-row .name span{display:block;font-weight:500;color:var(--muted);font-size:13.5px}
+.bar-track{height:26px;background:var(--cream-2);border-radius:8px;overflow:hidden}
+.bar{height:100%;border-radius:8px}
+.bar.manual-b{background:#A79E8E}.bar.tower-b{background:var(--orange)}
+.bar.navy-b{background:var(--navy)}
+.chart-row .val{font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:16px;text-align:right}
+table{width:100%;border-collapse:collapse;font-size:16px}
+th,td{text-align:left;padding:15px 14px;border-bottom:1px solid var(--line-dark)}
+th{font-family:"IBM Plex Mono",monospace;font-size:12.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+td.num,th.num{text-align:right;font-family:"IBM Plex Mono",monospace}
+tr.hl td{background:rgba(224,122,46,.18);font-weight:700}
+.table-card{border:1px solid var(--line-dark);border-radius:var(--radius);background:var(--card);padding:8px 14px;margin-bottom:14px;overflow:hidden}
+
+.fail-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.fail{border:1px solid var(--line);border-radius:var(--radius);padding:24px;background:rgba(245,241,232,.04)}
+.fail h3{margin:0 0 8px;font-size:20px}
+.fail h3 .mono{color:var(--orange-tint);font-size:13px;letter-spacing:.1em;display:block;margin-bottom:8px}
+.fail p{margin:0;color:rgba(245,241,232,.94);line-height:1.6;font-size:16px}
+.fail p strong{color:var(--cream)}
+
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:44px}
+.limit-list{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.limit-list li{display:flex;gap:13px;font-size:16.5px;line-height:1.55;color:var(--muted)}
+.limit-list li::before{content:"";flex:none;width:10px;height:10px;border-radius:50%;background:var(--orange);margin-top:8px}
+.limit-list strong{color:var(--ink)}
+.next-list{list-style:none;margin:0;padding:0;display:grid;gap:0;counter-reset:step}
+.next-list li{display:flex;gap:16px;padding:16px 0;border-bottom:1px solid var(--line-dark);font-size:16.5px;line-height:1.55;color:var(--muted)}
+.next-list li::before{counter-increment:step;content:counter(step,decimal-leading-zero);font-family:"IBM Plex Mono",monospace;
+  font-weight:600;color:var(--navy);background:rgba(224,122,46,.22);border-radius:10px;width:42px;height:42px;flex:none;
+  display:flex;align-items:center;justify-content:center}
+.next-list strong{color:var(--ink);display:block}
+.run-card{background:var(--navy);color:var(--cream);border-radius:22px;padding:26px;margin-top:44px}
+.run-card h3{margin:0 0 6px;font-size:22px;color:var(--cream)}
+.run-card p{margin:0 0 18px;color:rgba(245,241,232,.95);line-height:1.55;font-size:16px}
+.code{background:var(--navy-deep);border:1px solid var(--line);border-radius:14px;padding:18px 20px;
+  font-family:"IBM Plex Mono",monospace;font-size:14.5px;line-height:1.9;white-space:pre-wrap;word-break:break-word;margin:0}
+.code .c{color:rgba(245,241,232,.92)} .code .a{color:var(--orange-tint)}
+.copy{margin-top:16px;background:var(--orange);color:var(--orange-ink);border:none;border-radius:999px;padding:12px 24px;font-weight:800}
+footer{background:var(--navy);color:rgba(245,241,232,.94);padding:44px 0 54px;border-top:1px solid var(--line)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center}
+footer strong{color:var(--cream)}
+footer p{margin:0;font-size:15px;line-height:1.55;max-width:640px}
+
+@media (max-width:900px){
+  .hero-grid{grid-template-columns:1fr;gap:22px}
+  .lanes{grid-template-columns:1fr}
+  .metrics{grid-template-columns:repeat(2,1fr)}
+  .problem-grid,.fail-grid,.two-col{grid-template-columns:1fr}
+  .diagram{grid-template-columns:1fr;gap:10px}
+  .arrow{transform:rotate(90deg);padding:2px 0}
+  .chart-row{grid-template-columns:1fr 76px;grid-template-rows:auto auto}
+  .chart-row .bar-track{grid-column:1/-1;order:3}
+  section{padding:54px 0}
+  .console{padding:16px}
+  .step .t{min-width:46px}
+}
+@media (max-width:640px){
+  .hero{padding:18px 0 42px}
+  .topbar{margin-bottom:16px;gap:8px}
+  .sample-tag{font-size:10.5px;letter-spacing:.04em;padding:6px 10px}
+  .brand .mark{width:30px;height:30px}
+  .brand .mark::before{inset:6px}.brand .mark::after{inset:12px}
+  .hero-grid{gap:0;margin-bottom:18px}
+  h1{font-size:39px;margin:4px 0 12px}
+  .lede{font-size:16px;line-height:1.45}
+  .lede .more{display:none}
+  .hero-note{display:none}
+  .console{padding:14px;border-radius:20px;display:flex;flex-direction:column}
+  .console-head{order:1}.examples{order:2}.tabs{order:3}.enquiry{order:4}.run-row{order:5}.inject{order:6}.lanes{order:7}.audit{order:8}
+  .run-row{margin-bottom:14px}
+  .hero{padding-top:12px}
+  h1{font-size:34px}
+  .lede{font-size:15px}
+  .status{display:none}
+  .enquiry .who{display:none}
+  .hero-grid{margin-bottom:14px}
+  .console-head{margin-bottom:12px;gap:6px}
+  .console-title{font-size:11.5px}
+  .status{font-size:12px}
+  .examples{margin-bottom:12px}
+  .example{padding:8px 12px;font-size:13.5px;min-height:40px}
+  .tabs{gap:6px;margin-bottom:12px}
+  .tab{padding:8px 13px;font-size:14px;min-height:40px}
+  .enquiry{padding:14px;margin-bottom:12px}
+  .enquiry p{font-size:18px}
+  .enquiry .who{margin-top:8px;font-size:13px}
+  .inject{gap:6px;margin-bottom:14px}
+  .toggle{padding:8px 12px;font-size:13px;min-height:40px}
+  .run{padding:13px 22px;font-size:16px}
+  .reset{padding:12px 18px}
+  .run-hint{font-size:13px}
+  table{font-size:14px}
+  th,td{padding:11px 6px}
+  th{font-size:10.5px;letter-spacing:.04em}
+  .table-card{padding:4px 8px}
+  .chart{padding:18px}
+}
+@media (max-width:460px){.metrics{grid-template-columns:1fr 1fr}.metric{padding:16px}}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand"><span class="mark" aria-hidden="true"></span>MIRROR&nbsp;LAB</div>
+      <span class="sample-tag">Sample simulation · not client results</span>
+    </div>
+
+    <div class="hero-grid">
+      <div>
+        <h1>Every enquiry seen.<br>Every reply <span class="accent">timed.</span></h1>
+        <p class="lede">Mirror Lab is an enquiry-to-sale control tower: WhatsApp, Instagram, website and missed calls land in one place, duplicates merge, intent is scored, first reply in 5 minutes.<span class="more"> Prices stay guarded, and a human steps in the moment a case turns urgent.</span></p>
+      </div>
+      <div class="hero-note">
+        <span class="mono">BUILT BY SARVESH KOMMAWAR · AI ANALYST</span><br>
+        <strong>Robotics precision, analytics clarity, automation follow-through.</strong>
+        One signal tower watching every channel, so no enquiry waits in the dark. Try it live below with a fictional enquiry.
+      </div>
+    </div>
+
+    <!-- ============ INTERACTIVE SIMULATION ============ -->
+    <div class="console" id="sim">
+      <div class="console-head">
+        <span class="console-title">Signal Tower Console · Live Simulation</span>
+        <span class="status"><span class="dot" aria-hidden="true"></span><span id="statusText">Tower listening on 4 channels</span></span>
+      </div>
+
+      <div class="examples">
+        <span class="examples-label">Try a sample example · fictional enquiries</span>
+        <div class="example-chips">
+          <button class="example" aria-pressed="true" data-example="dental-night">Dental pain, night</button>
+          <button class="example" aria-pressed="false" data-example="coaching-duplicate">Coaching duplicate</button>
+          <button class="example" aria-pressed="false" data-example="realty-visit">2BHK site visit</button>
+          <button class="example" aria-pressed="false" data-example="urgent-complaint">Urgent complaint</button>
+          <button class="example" aria-pressed="false" data-example="discount-pressure">Discount pressure</button>
+          <button class="example" aria-pressed="false" data-example="missed-call">Missed-call callback</button>
+        </div>
+      </div>
+
+      <div class="tabs" role="tablist" aria-label="Sample business">
+        <button class="tab" role="tab" aria-selected="true" data-scenario="clinic">Dental clinic</button>
+        <button class="tab" role="tab" aria-selected="false" data-scenario="coaching">Coaching institute</button>
+        <button class="tab" role="tab" aria-selected="false" data-scenario="realty">Real estate</button>
+        <button class="tab" role="tab" aria-selected="false" data-scenario="homeservice">Home services</button>
+      </div>
+
+      <div class="enquiry">
+        <div class="enquiry-meta" id="enquiryMeta"></div>
+        <p id="enquiryText"></p>
+        <p class="who" id="enquiryWho"></p>
+      </div>
+
+      <div class="inject">
+        <span class="inject-label">Inject a failure</span>
+        <button class="toggle" aria-pressed="true" data-inject="duplicate">Duplicate on 2nd channel</button>
+        <button class="toggle" aria-pressed="false" data-inject="complaint">Angry / urgent tone</button>
+        <button class="toggle" aria-pressed="false" data-inject="discount">Asks unapproved discount</button>
+        <button class="toggle" aria-pressed="true" data-inject="afterhours">After hours</button>
+      </div>
+
+      <div class="run-row">
+        <button class="run" id="runBtn">Run manual vs control tower</button>
+        <button class="reset" id="resetBtn">Reset</button>
+        <span class="run-hint">Same fictional enquiry, both paths. Sample simulation, not client results.</span>
+      </div>
+
+      <div class="lanes">
+        <div class="lane manual">
+          <h3>Manual path</h3>
+          <p class="lane-sub">Owner's phone, memory and luck.</p>
+          <ol class="steps" id="manualSteps"></ol>
+          <div class="verdict" id="manualVerdict"></div>
+        </div>
+        <div class="lane tower">
+          <h3>Control tower path</h3>
+          <p class="lane-sub">One system, guarded rules, human on escalation.</p>
+          <ol class="steps" id="towerSteps"></ol>
+          <div class="verdict" id="towerVerdict"></div>
+        </div>
+      </div>
+
+      <div class="audit">
+        <h3>Audit log · every event recorded</h3>
+        <ol id="auditLog"><li class="empty">Press run. Each tower decision will be logged here with its reason.</li></ol>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ============ MEASURED SAMPLE ============ -->
+<section class="light">
+  <div class="wrap">
+    <p class="kicker">Measured on sample data</p>
+    <h2>126 fictional enquiries. Same enquiries, both paths.</h2>
+    <p class="sub">A sample dental clinic, coaching institute and realty business were run through a manual baseline and through the control tower engine. These are the engine's measured outputs on that fictional set.</p>
+    <div class="metrics">
+      <div class="metric"><div class="num">39.2<em>%</em> → 0<em>%</em></div><div class="lab">Enquiry leakage, manual vs control tower</div></div>
+      <div class="metric"><div class="num">163 → 5 <em>min</em></div><div class="lab">Median first reply, manual vs control tower</div></div>
+      <div class="metric"><div class="num">17 → 27</div><div class="lab">Booked in simulation, manual vs control tower</div></div>
+      <div class="metric"><div class="num">14 <em>escalated</em></div><div class="lab">Urgent or complaint cases handed to a human, 5 duplicates merged</div></div>
+    </div>
+    <p class="caption">Sample simulation on 126 fictional enquiries · not client results · no real customers · engine tests 5/5 passing · 126 audit events logged</p>
+  </div>
+</section>
+
+<!-- ============ PROBLEM ============ -->
+<section class="light" style="padding-top:0">
+  <div class="wrap">
+    <p class="kicker">The problem</p>
+    <h2>Businesses don't lose enquiries loudly. They leak quietly.</h2>
+    <p class="sub">The enquiry arrives. Nobody is careless, nobody is lazy. It just lands between channels, between hours, between people, and by morning the customer has booked with whoever replied first.</p>
+    <div class="problem-grid">
+      <div class="problem"><span class="idx">LEAK 01</span><h3>Scattered channels</h3><p>WhatsApp on one phone, Instagram DMs nobody opens, a website form emailing an inbox, missed calls with no name attached. No single place shows what is still unanswered.</p></div>
+      <div class="problem"><span class="idx">LEAK 02</span><h3>Late first reply</h3><p>In the sample run the manual median first reply was 163 minutes. Intent is hottest in the first minutes; a reply next morning is a reply to someone who already chose.</p></div>
+      <div class="problem"><span class="idx">LEAK 03</span><h3>Duplicates and double answers</h3><p>The same person messages on WhatsApp and Instagram. Two staff reply with two different prices, or each assumes the other handled it and nobody replies at all.</p></div>
+      <div class="problem"><span class="idx">LEAK 04</span><h3>Urgent cases wait in line</h3><p>A complaint or a person in pain sits in the same queue as a casual price question, and follow-up depends entirely on someone remembering.</p></div>
+    </div>
+    <p class="caption" style="margin-top:14px">163-minute figure: sample simulation on fictional enquiries · not client results</p>
+  </div>
+</section>
+
+<!-- ============ SYSTEM DIAGRAM ============ -->
+<section class="dark">
+  <div class="wrap">
+    <p class="kicker">The system</p>
+    <h2>Four channels in. One tower. Guarded actions out.</h2>
+    <p class="sub">Like a robot arm on a production line, each enquiry moves through fixed stations with a check at every station. Nothing is improvised, and nothing leaves the tower without a rule behind it.</p>
+
+    <div class="diagram" aria-label="System diagram: four enquiry channels feed the control tower, which performs guarded actions">
+      <div class="node-col">
+        <div class="node"><strong>WhatsApp</strong><span>Messages, voice notes, after-hours pings</span></div>
+        <div class="node"><strong>Instagram DM</strong><span>Reel replies and profile enquiries</span></div>
+        <div class="node"><strong>Website form</strong><span>Booking and price enquiries</span></div>
+        <div class="node"><strong>Missed call</strong><span>Number captured, callback queued</span></div>
+      </div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="tower-node">
+        <div class="rings" aria-hidden="true"></div>
+        <strong>Mirror Lab Control Tower</strong>
+        <span>Dedupe by person · intent score · 5-minute first reply · guarded price answers · audit log on every decision</span>
+      </div>
+      <div class="arrow" aria-hidden="true">→</div>
+      <div class="node-col">
+        <div class="node"><strong>Booking + reminder</strong><span>Slot offered, confirmed, reminded</span></div>
+        <div class="node"><strong>Follow-up ladder</strong><span>Timed nudges until reply or close</span></div>
+        <div class="node"><strong>Human escalation</strong><span>Complaint, urgent, unapproved ask</span></div>
+        <div class="node"><strong>Owner analytics</strong><span>Leakage, reply time, booked, escalated</span></div>
+      </div>
+    </div>
+    <p class="caption">Diagram of the sample system design · simulation, not a live client deployment</p>
+  </div>
+</section>
+
+<!-- ============ OWNER ANALYTICS ============ -->
+<section class="light">
+  <div class="wrap">
+    <p class="kicker">Owner leakage analytics</p>
+    <h2>The owner sees the leak, not just the sales.</h2>
+    <p class="sub">Most dashboards report what was won. Mirror Lab reports what almost slipped: unanswered enquiries, slow replies, duplicates merged, cases escalated. That is the number an owner can actually fix.</p>
+
+    <div class="chart" id="chart">
+      <div class="chart-row"><div class="name">Leakage<span>manual baseline · scale 0–40%</span></div><div class="bar-track"><div class="bar manual-b" style="width:98%"></div></div><div class="val">39.2%</div></div>
+      <div class="chart-row"><div class="name">Leakage<span>control tower · scale 0–40%</span></div><div class="bar-track"><div class="bar tower-b" style="width:0%"></div></div><div class="val">0.0%</div></div>
+      <div class="chart-row"><div class="name">Median first reply<span>manual baseline · scale 0–163 min</span></div><div class="bar-track"><div class="bar manual-b" style="width:100%"></div></div><div class="val">163 min</div></div>
+      <div class="chart-row"><div class="name">Median first reply<span>control tower · scale 0–163 min</span></div><div class="bar-track"><div class="bar tower-b" style="width:3%"></div></div><div class="val">5 min</div></div>
+      <div class="chart-row"><div class="name">Booked in simulation<span>manual baseline · scale 0–27</span></div><div class="bar-track"><div class="bar manual-b" style="width:63%"></div></div><div class="val">17</div></div>
+      <div class="chart-row"><div class="name">Booked in simulation<span>control tower · scale 0–27</span></div><div class="bar-track"><div class="bar navy-b" style="width:100%"></div></div><div class="val">27</div></div>
+    </div>
+
+    <div class="table-card">
+      <table>
+        <thead><tr><th>Path</th><th class="num">Leakage</th><th class="num">Median reply</th><th class="num">Booked</th><th class="num">Escalated</th></tr></thead>
+        <tbody>
+          <tr><td>Manual baseline</td><td class="num">39.2%</td><td class="num">163 min</td><td class="num">17</td><td class="num">0</td></tr>
+          <tr class="hl"><td>Control tower</td><td class="num">0.0%</td><td class="num">5 min</td><td class="num">27</td><td class="num">14</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="caption">Sample simulation: 126 fictional enquiries across a sample clinic, coaching institute and realty business · not client results · 5 duplicates merged · 126 audit events</p>
+  </div>
+</section>
+
+<!-- ============ FAILURE INJECTION ============ -->
+<section class="dark">
+  <div class="wrap">
+    <p class="kicker">Failure injection</p>
+    <h2>Break it on purpose. Watch the guardrails hold.</h2>
+    <p class="sub">Use the failure toggles in the console above, then run again. Each injected failure has a designed response, because production is where these cases actually happen.</p>
+    <div class="fail-grid">
+      <div class="fail"><h3><span class="mono">FAILURE 01</span>Same person, two channels</h3><p>WhatsApp and Instagram messages from one person are <strong>merged into a single enquiry</strong> before anyone replies, so the customer gets one answer, one price, one thread. 5 duplicates merged in the sample run.</p></div>
+      <div class="fail"><h3><span class="mono">FAILURE 02</span>Angry or urgent tone</h3><p>Complaint and urgency signals jump the queue. The tower sends a holding reply and <strong>escalates to a human immediately</strong> instead of treating pain like a price question. 14 escalations in the sample run.</p></div>
+      <div class="fail"><h3><span class="mono">FAILURE 03</span>Unapproved discount ask</h3><p>Price answers come only from the approved sheet. An unapproved discount is <strong>refused politely, the approved range is offered</strong>, and the ask is logged for the owner. No invented prices, ever.</p></div>
+      <div class="fail"><h3><span class="mono">FAILURE 04</span>After-hours enquiry</h3><p>The 9:42 PM message still gets a <strong>5-minute first reply</strong> with a booking option, instead of sitting unread until morning while a competitor answers.</p></div>
+    </div>
+    <p class="caption" style="margin-top:14px">Duplicate and escalation counts: sample simulation on fictional enquiries · not client results</p>
+  </div>
+</section>
+
+<!-- ============ LIMITS + NEXT + RUN ============ -->
+<section class="light">
+  <div class="wrap">
+    <div class="two-col">
+      <div>
+        <p class="kicker">Honest limits</p>
+        <h2 style="font-size:clamp(28px,3.6vw,40px)">What this is not, yet.</h2>
+        <ul class="limit-list">
+          <li><span><strong>Fictional sample enquiries</strong> and author-designed rules. No real customers were involved.</span></li>
+          <li><span><strong>Booking conversion is simulated</strong>, not measured from a real business. The 17 vs 27 gap shows the mechanism, not a revenue promise.</span></li>
+          <li><span><strong>No fake clients, no fake revenue.</strong> Every metric on this page is labelled sample simulation where it appears.</span></li>
+          <li><span><strong>Rules are only as good as the approved sheet.</strong> Wrong prices or slots in, wrong answers out, which is why the audit log exists.</span></li>
+        </ul>
+      </div>
+      <div>
+        <p class="kicker">Production next steps</p>
+        <h2 style="font-size:clamp(28px,3.6vw,40px)">From lab to live, in order.</h2>
+        <ol class="next-list">
+          <li><span><strong>Real channel webhooks</strong>WhatsApp Business, Instagram and website intake wired to the tower.</span></li>
+          <li><span><strong>Consent and opt-out</strong>Customer permission captured before follow-up messages are sent.</span></li>
+          <li><span><strong>Human approval rules</strong>Owner defines which replies auto-send and which wait for a person.</span></li>
+          <li><span><strong>One-business pilot</strong>Run on a single real business and measure leakage before any revenue claim.</span></li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="run-card">
+      <h3>Run the engine yourself</h3>
+      <p>The simulation above mirrors a tested local Python engine: 126 fictional enquiries, 126 audit events, 5/5 tests passing. Sample simulation, not client results.</p>
+      <pre class="code" id="runCode"><span class="c"># run the sample simulation</span>
+<span class="a">PYTHONPATH=src</span> python3 -m mirror_lab
+<span class="c"># run the test suite</span>
+<span class="a">PYTHONPATH=src</span> python3 -m unittest discover -s tests -v</pre>
+      <button class="copy" id="copyBtn">Copy run commands</button>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p><strong>Mirror Lab · Enquiry-to-Sale Control Tower</strong><br>Sample-data simulation by Sarvesh Kommawar, AI Analyst. No real customers and no fake client results.</p>
+    <span class="sample-tag">Sample simulation · not client results</span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  var scenarios = {
+    clinic:{
+      meta:["WhatsApp","Sample dental clinic","Fictional enquiry"],
+      text:"\u201CHi, I have tooth pain since yesterday. What is the root canal price? Can I get an appointment tomorrow morning?\u201D",
+      who:"Fictional patient · sample enquiry, not a real customer",
+      dupChannel:"Instagram DM", intent:92, intentWhy:"pain + price + appointment ask",
+      price:"Approved range shared from the clinic price sheet, with a note that the exact quote needs an X-ray first. No invented number.",
+      booking:"Tomorrow 10:30 AM slot offered and confirmed, reminder scheduled.",
+      manual:[
+        ["9:42 PM","Message lands","Owner is with family. WhatsApp stays unread."],
+        ["Next day","Seen late","First reply goes out the next morning, hours after the pain started."],
+        ["—","Duplicate answered twice","The Instagram copy gets a different price from a staff member."],
+        ["—","No follow-up","If the patient does not reply, nobody remembers to check."]
+      ],
+      manualVerdict:"Manual outcome: late reply, two prices, patient likely booked elsewhere. This is leakage.",
+      towerVerdict:"Tower outcome: one merged thread, 5-minute reply, guarded price, slot booked, human alerted."
+    },
+    coaching:{
+      meta:["WhatsApp","Sample coaching institute","Fictional enquiry"],
+      text:"\u201CWhat are the fees for the Class 10 maths batch? My son scored 62% last term. Is a demo class possible this week?\u201D",
+      who:"Fictional parent · sample enquiry, not a real customer",
+      dupChannel:"Instagram DM", intent:84, intentWhy:"fees + demo class + this-week timing",
+      price:"Approved fee range shared from the institute sheet. Scholarship questions routed to the counsellor, not guessed.",
+      booking:"Free demo class booked for Thursday 6 PM, reminder to parent scheduled.",
+      manual:[
+        ["7:15 PM","WhatsApp lands","It sits unread while evening classes are running."],
+        ["2 days later","Reply sent","Fee details go out after the parent has visited two other institutes."],
+        ["—","Duplicate on Instagram","The Instagram copy is answered separately, without knowing about the WhatsApp enquiry."],
+        ["—","No follow-up","No demo reminder, no second nudge. The lead goes cold."]
+      ],
+      manualVerdict:"Manual outcome: slow reply, unlinked callback, no demo reminder. This is leakage.",
+      towerVerdict:"Tower outcome: WhatsApp and Instagram merged into one thread, 5-minute reply, demo booked, follow-up ladder armed."
+    },
+    realty:{
+      meta:["Instagram DM","Sample realty business","Fictional enquiry"],
+      text:"\u201CLooking for a 2BHK near Hitech City under 85 lakh. Can we do a site visit this Saturday?\u201D",
+      who:"Fictional home buyer · sample enquiry, not a real customer",
+      dupChannel:"WhatsApp", intent:88, intentWhy:"budget + location + visit date given",
+      price:"Approved listing range shared for matching 2BHK options. No price promised beyond the listing sheet.",
+      booking:"Saturday 11 AM site visit booked, location pin and reminder scheduled.",
+      manual:[
+        ["10:05 PM","DM lands","Instagram is checked once a day, if remembered."],
+        ["Next evening","Reply sent","By then three other agents have already shared listings."],
+        ["—","Duplicate, two agents","The WhatsApp copy reaches a second agent with different options."],
+        ["—","Visit unconfirmed","No reminder, so Saturday comes and the buyer does not show."]
+      ],
+      manualVerdict:"Manual outcome: day-late reply, two agents, unconfirmed visit. This is leakage.",
+      towerVerdict:"Tower outcome: one merged buyer profile, 5-minute reply, guarded listings, visit booked and reminded."
+    },
+    homeservice:{
+      meta:["Missed call","Sample home-services business","Fictional enquiry"],
+      text:"\u201CHi, my AC has stopped cooling. Can a technician visit today evening? What is the visit charge?\u201D",
+      who:"Fictional homeowner · sample enquiry, not a real customer",
+      dupChannel:"WhatsApp", intent:90, intentWhy:"breakdown + today visit + charge ask",
+      price:"Approved visit charge shared from the service sheet, adjusted against the repair bill. No invented quote before inspection.",
+      booking:"Technician visit booked for today 6:30 PM, address confirmed, reminder scheduled.",
+      manual:[
+        ["4:10 PM","Unknown number","The call is missed during another job. No name, no note, no callback task."],
+        ["Next day","Callback, too late","The owner calls back next morning. The AC is already fixed by someone else."],
+        ["—","Duplicate on WhatsApp","The WhatsApp copy sits on a second phone and is answered with a different charge."],
+        ["—","No follow-up","If the customer does not pick up the callback, the enquiry simply ends."]
+      ],
+      manualVerdict:"Manual outcome: missed call forgotten, callback a day late, job lost. This is leakage.",
+      towerVerdict:"Tower outcome: missed call captured, WhatsApp merged, 5-minute callback, visit booked same evening."
+    }
+  };
+
+  var state = { scenario:"clinic", inject:{duplicate:true, complaint:false, discount:false, afterhours:true}, running:false, timers:[] };
+
+  var examples = {
+    "dental-night":      { scenario:"clinic",      inject:{duplicate:true,  complaint:false, discount:false, afterhours:true} },
+    "coaching-duplicate":{ scenario:"coaching",    inject:{duplicate:true,  complaint:false, discount:false, afterhours:false} },
+    "realty-visit":      { scenario:"realty",      inject:{duplicate:true,  complaint:false, discount:false, afterhours:true} },
+    "urgent-complaint":  { scenario:"clinic",      inject:{duplicate:false, complaint:true,  discount:false, afterhours:true} },
+    "discount-pressure": { scenario:"coaching",    inject:{duplicate:false, complaint:false, discount:true,  afterhours:false} },
+    "missed-call":       { scenario:"homeservice", inject:{duplicate:true,  complaint:false, discount:false, afterhours:false} }
+  };
+
+  var el = function(id){ return document.getElementById(id); };
+  var tabs = document.querySelectorAll(".tab");
+  var toggles = document.querySelectorAll(".toggle");
+  var exampleBtns = document.querySelectorAll(".example");
+
+  function clearTimers(){ state.timers.forEach(clearTimeout); state.timers = []; }
+
+  function renderEnquiry(){
+    var s = scenarios[state.scenario];
+    var meta = s.meta.slice();
+    if(state.inject.afterhours) meta.push("After hours");
+    if(state.inject.complaint) meta.push("Urgent tone detected");
+    el("enquiryMeta").innerHTML = meta.map(function(m,i){
+      var hot = (m==="After hours"||m==="Urgent tone detected") ? " hot" : "";
+      return '<span class="chip'+hot+'">'+m+'</span>';
+    }).join("");
+    var extra = "";
+    if(state.inject.complaint) extra = " This is urgent, I have already waited once. Please respond fast.";
+    if(state.inject.discount) extra += " Can you give me 40% off if I confirm today?";
+    el("enquiryText").textContent = s.text.replace(/\u201D$/,"") + extra + "\u201D";
+    el("enquiryWho").textContent = s.who + (state.inject.duplicate ? " · also messaged on " + s.dupChannel : "");
+  }
+
+  function buildSteps(){
+    var s = scenarios[state.scenario], inj = state.inject;
+    var manual = s.manual.map(function(r){ return {t:r[0], h:r[1], b:r[2]}; });
+    if(inj.complaint) manual.splice(1,0,{t:"—",h:"Complaint waits in line",b:"The urgent tone is not spotted. It queues behind casual price questions."});
+    if(inj.discount) manual.push({t:"—",h:"Discount improvised",b:"Whoever replies invents a discount to save the deal. Margin leaks with the enquiry."});
+    if(!inj.duplicate) manual = manual.filter(function(r){ return r.h.indexOf("Duplicate")!==0 && r.h.indexOf("Missed call")!==0; });
+
+    var tower = [];
+    tower.push({t:"0:00",h:"Intake captured",b:"Enquiry logged from " + s.meta[0] + (inj.afterhours ? ", even after hours." : ".")});
+    if(inj.duplicate) tower.push({t:"0:01",h:"Duplicate merged",b:"The " + s.dupChannel + " copy is matched to the same person. One thread, one answer."});
+    tower.push({t:"0:02",h:"Intent scored " + s.intent + "/100",b:"High intent: " + s.intentWhy + ". Routed to the fast lane."});
+    if(inj.complaint) tower.push({t:"0:03",h:"Escalated to human",b:"Urgent tone detected. Holding reply sent, owner alerted immediately, case jumps the queue."});
+    tower.push({t:"5 min",h:"First reply sent",b:"Acknowledged, question answered, next step offered. Median 5 minutes in the sample run."});
+    tower.push({t:"5 min",h:"Guarded price answer",b: inj.discount
+      ? "40% discount is not on the approved sheet, so it is refused politely. Approved range offered, ask logged for the owner."
+      : s.price});
+    tower.push({t:"6 min",h:"Booking confirmed",b:s.booking});
+    tower.push({t:"+1 day",h:"Follow-up ladder armed",b:"Timed nudges until reply or close. Follow-up no longer depends on memory."});
+    tower.push({t:"always",h:"Audit log written",b:"Every decision above is recorded with its reason. 126 audit events in the sample run."});
+
+    var audit = [];
+    audit.push(["INTAKE", s.meta[0] + " enquiry captured" + (inj.afterhours ? " (after hours)" : "")]);
+    if(inj.duplicate) audit.push(["DEDUPE", s.dupChannel + " copy merged into same person"]);
+    audit.push(["INTENT", "score " + s.intent + "/100 · " + s.intentWhy]);
+    if(inj.complaint) audit.push(["ESCALATE", "urgent tone · human alerted · queue jumped"]);
+    audit.push(["REPLY", "first reply at 5 min · approved template"]);
+    audit.push(["PRICE-GUARD", inj.discount ? "unapproved 40% discount refused · approved range offered" : "price from approved sheet only"]);
+    audit.push(["BOOKING", "slot confirmed · reminder scheduled"]);
+    audit.push(["FOLLOW-UP", "ladder armed · +1d, +3d, +7d"]);
+    audit.push(["AUDIT", "event chain sealed · sample simulation, not client results"]);
+
+    return { manual:manual, tower:tower, audit:audit };
+  }
+
+  function stepHTML(r){
+    return '<li class="step"><span class="t">'+r.t+'</span><span class="b"><strong>'+r.h+'</strong><span>'+r.b+'</span></span></li>';
+  }
+
+  function renderIdle(){
+    clearTimers(); state.running = false;
+    el("runBtn").disabled = false;
+    el("runBtn").textContent = "Run manual vs control tower";
+    var d = buildSteps();
+    el("manualSteps").innerHTML = d.manual.map(stepHTML).join("");
+    el("towerSteps").innerHTML = d.tower.map(stepHTML).join("");
+    el("manualVerdict").className = "verdict"; el("towerVerdict").className = "verdict";
+    el("auditLog").innerHTML = '<li class="empty">Press run. Each tower decision will be logged here with its reason.</li>';
+    el("statusText").textContent = "Tower listening on 4 channels";
+  }
+
+  function run(){
+    if(state.running) return;
+    renderIdle();
+    state.running = true;
+    el("runBtn").disabled = true;
+    el("runBtn").textContent = "Running simulation…";
+    el("statusText").textContent = "Enquiry received · routing";
+    var s = scenarios[state.scenario];
+    var d = buildSteps();
+    var manualEls = el("manualSteps").children;
+    var towerEls = el("towerSteps").children;
+    el("auditLog").innerHTML = "";
+
+    var delay = reduced ? 0 : 620;
+    var total = Math.max(manualEls.length, towerEls.length);
+
+    for(var i=0;i<total;i++){
+      (function(i){
+        state.timers.push(setTimeout(function(){
+          if(manualEls[i]) manualEls[i].classList.add("on");
+          if(towerEls[i]) towerEls[i].classList.add("on");
+          if(d.audit[i]){
+            var li = document.createElement("li");
+            li.innerHTML = "<b>["+d.audit[i][0]+"]</b> " + d.audit[i][1];
+            el("auditLog").appendChild(li);
+          }
+        }, delay*(i+1)));
+      })(i);
+    }
+    state.timers.push(setTimeout(function(){
+      for(var j=total;j<d.audit.length;j++){
+        var li = document.createElement("li");
+        li.innerHTML = "<b>["+d.audit[j][0]+"]</b> " + d.audit[j][1];
+        el("auditLog").appendChild(li);
+      }
+      el("manualVerdict").textContent = s.manualVerdict;
+      el("manualVerdict").className = "verdict show";
+      el("towerVerdict").textContent = s.towerVerdict;
+      el("towerVerdict").className = "verdict show";
+      el("statusText").textContent = "Simulation complete · sample data";
+      el("runBtn").disabled = false;
+      el("runBtn").textContent = "Run again";
+      state.running = false;
+    }, delay*(total+1)));
+  }
+
+  function clearExamples(){
+    exampleBtns.forEach(function(b){ b.setAttribute("aria-pressed","false"); });
+  }
+  exampleBtns.forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var ex = examples[btn.getAttribute("data-example")];
+      if(!ex) return;
+      clearExamples();
+      btn.setAttribute("aria-pressed","true");
+      state.scenario = ex.scenario;
+      state.inject = { duplicate:ex.inject.duplicate, complaint:ex.inject.complaint, discount:ex.inject.discount, afterhours:ex.inject.afterhours };
+      tabs.forEach(function(t){ t.setAttribute("aria-selected", String(t.getAttribute("data-scenario")===state.scenario)); });
+      toggles.forEach(function(tg){ tg.setAttribute("aria-pressed", String(state.inject[tg.getAttribute("data-inject")])); });
+      renderEnquiry(); renderIdle();
+      el("statusText").textContent = "Sample example loaded · press run";
+    });
+  });
+
+  tabs.forEach(function(tab){
+    tab.addEventListener("click", function(){
+      tabs.forEach(function(t){ t.setAttribute("aria-selected","false"); });
+      tab.setAttribute("aria-selected","true");
+      state.scenario = tab.getAttribute("data-scenario");
+      clearExamples();
+      renderEnquiry(); renderIdle();
+    });
+  });
+  toggles.forEach(function(tg){
+    tg.addEventListener("click", function(){
+      var key = tg.getAttribute("data-inject");
+      state.inject[key] = !state.inject[key];
+      tg.setAttribute("aria-pressed", String(state.inject[key]));
+      clearExamples();
+      renderEnquiry(); renderIdle();
+    });
+  });
+  el("runBtn").addEventListener("click", run);
+  el("resetBtn").addEventListener("click", function(){ renderEnquiry(); renderIdle(); });
+
+  el("copyBtn").addEventListener("click", function(){
+    var text = "PYTHONPATH=src python3 -m mirror_lab\nPYTHONPATH=src python3 -m unittest discover -s tests -v";
+    var btn = el("copyBtn");
+    function done(){ btn.textContent = "Copied"; setTimeout(function(){ btn.textContent = "Copy run commands"; }, 2000); }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, done);
+    } else { done(); }
+  });
+
+  renderEnquiry();
+  renderIdle();
+})();
+</script>
+</body>
+</html>
